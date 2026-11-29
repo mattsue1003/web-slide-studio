@@ -3,14 +3,14 @@
   const $ = s => document.querySelector(s);
   const STORE = 'slide-studio-v1';
   const THEME_MAP = Object.fromEntries(THEMES.map(t => [t.id, t]));
-  const TRANSITIONS = { fade: '淡入', slide: '滑入', zoom: '縮放', none: '無' };
+  const TRANSITIONS = { rise: '逐項浮現', fade: '淡入', slide: '滑入', zoom: '縮放', none: '無' };
 
   // 把投影片樣式注入編輯器頁面
-  document.head.insertAdjacentHTML('beforeend', `<style>${SLIDE_CSS}${PLAYER_CSS}</style>`);
+  document.head.insertAdjacentHTML('beforeend', `<style>${SLIDE_CSS}${THEMES.map(styleCSS).join('\n')}${PLAYER_CSS}</style>`);
 
   const uid = () => Math.random().toString(36).slice(2, 9);
   const makeSlide = (layout, data) => ({ id: uid(), layout, data: { ...LAYOUTS[layout].sample, ...(data || {}) } });
-  const deckFrom = dk => ({ title: dk.name, theme: dk.theme, transition: 'fade', slides: dk.slides.map(([l, d]) => makeSlide(l, d)) });
+  const deckFrom = dk => ({ title: dk.name, theme: dk.theme, transition: dk.transition || 'rise', slides: dk.slides.map(([l, d]) => makeSlide(l, d)) });
 
   let state = load() || deckFrom(DECKS[0]);
   let cur = 0, inspTab = 'content', libTab = 'decks', libFilter = '全部';
@@ -33,7 +33,7 @@
   function slideHTML(s, themeId) {
     const t = THEME_MAP[themeId] || THEMES[0];
     const L = LAYOUTS[s.layout] || LAYOUTS.bullets;
-    return `<div class="slide l-${s.layout} deco-${t.deco}" style="${themeVars(t)}">${L.render(s.data)}</div>`;
+    return `<div class="slide l-${s.layout} deco-${t.deco} sty-${t.id}" style="${themeVars(t)}">${L.render(s.data)}</div>`;
   }
   const thumb = (s, themeId, w) =>
     `<div class="thumb" style="width:${w}px;height:${w * 9 / 16}px"><div class="scaler" style="transform:scale(${w / 1280})">${slideHTML(s, themeId)}</div></div>`;
@@ -85,8 +85,8 @@
     } else {
       box.innerHTML = `<div class="field"><label>換頁效果</label><select id="transSel">${Object.entries(TRANSITIONS).map(([k, n]) =>
         `<option value="${k}" ${k === state.transition ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-        <h4>整份簡報的主題</h4><div class="pick-grid">${THEMES.map(t =>
-        `<button class="pick ${t.id === state.theme ? 'on' : ''}" data-theme="${t.id}">${thumb(s, t.id, 130)}<div class="cap">${esc(t.name)}</div></button>`).join('')}</div>`;
+        ${STYLE_CATS.map(c => `<h4>${esc(c)}</h4><div class="pick-grid">${THEMES.filter(t => t.cat === c).map(t =>
+        `<button class="pick ${t.id === state.theme ? 'on' : ''}" data-theme="${t.id}" title="${esc(t.ref)}">${thumb(s, t.id, 130)}<div class="cap">${esc(t.name)}</div></button>`).join('')}</div>`).join('')}`;
     }
   }
 
@@ -151,7 +151,8 @@
   /* ---------- 素材庫 ---------- */
   function libCats() {
     if (libTab === 'layouts') return ['全部', ...new Set(Object.values(LAYOUTS).map(l => l.cat))];
-    if (libTab === 'themes') return ['全部', ...new Set(THEMES.map(t => t.cat))];
+    if (libTab === 'themes') return ['全部', ...STYLE_CATS];
+    if (libTab === 'refs') return ['全部', ...REF_CATS];
     return [];
   }
   function renderLib() {
@@ -169,12 +170,21 @@
     } else if (libTab === 'layouts') {
       html = Object.entries(LAYOUTS).filter(([, l]) => ok(l.cat)).map(([id, l]) =>
         `<button class="card" data-addlayout="${id}">${thumb({ layout: id, data: l.sample }, state.theme, 270)}<h3>${l.icon} ${esc(l.name)}</h3><p>${esc(l.cat)} · 點選加入到目前頁面之後</p></button>`).join('');
-    } else {
-      const sample = { layout: 'cover', data: LAYOUTS.cover.sample };
+    } else if (libTab === 'themes') {
+      const demo = t => { const l = STYLE_DEMO[t.id] || 'cover'; return { layout: l, data: LAYOUTS[l].sample }; };
       html = THEMES.filter(t => ok(t.cat)).map(t =>
-        `<button class="card" data-settheme="${t.id}">${thumb(sample, t.id, 270)}
-          <div class="strip">${['bullets', 'stats', 'cards'].map(l => thumb({ layout: l, data: LAYOUTS[l].sample }, t.id, 84)).join('')}</div>
-          <h3>${esc(t.name)}${t.id === state.theme ? ' ✓' : ''}</h3><p>${esc(t.cat)} · 套用到整份簡報</p></button>`).join('');
+        `<button class="card" data-settheme="${t.id}">${thumb(demo(t), t.id, 270)}
+          <div class="strip">${['cover', 'stats', 'cards'].map(l => thumb({ layout: l, data: LAYOUTS[l].sample }, t.id, 84)).join('')}</div>
+          <h3>${esc(t.name)}${t.id === state.theme ? ' ✓' : ''}</h3><p>${esc(t.ref)}</p></button>`).join('');
+    } else {
+      const TN = Object.fromEntries(THEMES.map(t => [t.id, t.name]));
+      html = REFS.filter(r => ok(r.cat)).map((r, i) => {
+        const host = r.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+        return `<div class="card ref-card"><a class="ref-top" href="${esc(r.url)}" target="_blank" rel="noopener">
+          <span class="ref-n">${String(REFS.indexOf(r) + 1).padStart(2, '0')}</span><span class="ref-cat">${esc(r.cat)}</span>
+          <h3>${esc(r.name)} ↗</h3><small>${esc(host)}</small></a><p>${esc(r.note)}</p>
+          ${r.styles.length ? `<div class="ref-sty">對應風格：${r.styles.map(id => `<button class="chip" data-settheme="${id}">${esc(TN[id] || id)}</button>`).join('')}</div>` : ''}</div>`;
+      }).join('');
     }
     $('#libBody').innerHTML = html;
   }
@@ -184,6 +194,7 @@
   $('#libFilter').addEventListener('click', e => { const c = e.target.dataset.cat; if (c) { libFilter = c; renderLib(); } });
   $('#lib').addEventListener('click', e => {
     if (e.target.id === 'lib') return closeLib();
+    if (e.target.closest('a')) return;
     const d = e.target.closest('[data-deck]'), a = e.target.closest('[data-addlayout]'), t = e.target.closest('[data-settheme]');
     if (d) {
       if (!confirm('套用此套組會取代目前的簡報內容（建議先存檔 JSON）。確定嗎？')) return;
@@ -228,8 +239,8 @@
     const html = `<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(state.title || '簡報')}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap">
-<style>html,body{margin:0;height:100%;background:#000}${SLIDE_CSS}${PLAYER_CSS}</style></head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&family=LXGW+WenKai+TC:wght@400;700&family=Huninn&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Bebas+Neue&display=swap">
+<style>html,body{margin:0;height:100%;background:#000}${SLIDE_CSS}${styleCSS(THEME_MAP[state.theme] || THEMES[0])}${PLAYER_CSS}</style></head>
 <body>${playerMarkup(false)}
 <script>${playerInit.toString()}
 playerInit(document.querySelector('.player'), (parseInt(location.hash.slice(1)) || 1) - 1, null);
@@ -266,7 +277,7 @@ playerInit(document.querySelector('.player'), (parseInt(location.hash.slice(1)) 
       const s = JSON.parse(t);
       if (!Array.isArray(s.slides)) throw new Error();
       s.slides = s.slides.filter(x => LAYOUTS[x.layout]);
-      state = { title: '簡報', theme: 'minimal', transition: 'fade', ...s }; cur = 0; renderAll(); toast('已開啟');
+      state = { title: '簡報', theme: 'minimal', transition: 'rise', ...s }; cur = 0; renderAll(); toast('已開啟');
     }).catch(() => toast('檔案格式不正確')).finally(() => { e.target.value = ''; });
   });
   $('#deckTitle').addEventListener('input', e => { state.title = e.target.value; save(); });

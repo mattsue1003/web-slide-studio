@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>簡報工坊</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&family=LXGW+WenKai+TC:wght@400;700&family=Huninn&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Bebas+Neue&display=swap">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -44,7 +44,7 @@
     <nav class="tabs" id="inspTabs">
       <button data-tab="content" class="on">內容</button>
       <button data-tab="layout">版型</button>
-      <button data-tab="theme">主題</button>
+      <button data-tab="theme">風格</button>
     </nav>
     <div id="insp" class="insp"></div>
   </aside>
@@ -56,7 +56,8 @@
       <nav class="tabs" id="libTabs">
         <button data-tab="decks" class="on">簡報套組</button>
         <button data-tab="layouts">版型</button>
-        <button data-tab="themes">主題</button>
+        <button data-tab="themes">50 種風格</button>
+        <button data-tab="refs">50 個參考網站</button>
       </nav>
       <div id="libFilter" class="chips"></div>
       <button class="btn sm" data-act="closeLib">✕ 關閉</button>
@@ -67,7 +68,10 @@
 
 <div id="toast" class="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="styles.js"></script>
 <script src="data.js"></script>
+<script src="refs.js"></script>
 <script src="slide-css.js"></script>
 <script src="app.js"></script>
 </body>
