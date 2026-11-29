@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>簡報工坊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">▶ 簡報工坊</div>
+  <input id="deckTitle" class="deck-title" placeholder="簡報名稱">
+  <div class="top-actions">
+    <button class="btn" data-act="library">📚 素材庫</button>
+    <button class="btn" data-act="open">📂 開啟</button>
+    <button class="btn" data-act="save">💾 存檔 JSON</button>
+    <button class="btn" data-act="export">⬇ 匯出 HTML</button>
+    <button class="btn primary" data-act="present">▶ 放映</button>
+  </div>
+  <input type="file" id="openFile" accept=".json,application/json" hidden>
+</header>
+
+<main class="work">
+  <aside class="list-pane">
+    <div class="pane-head"><span>投影片</span><button class="btn sm" data-act="add">＋ 新增</button></div>
+    <div id="slideList" class="slide-list"></div>
+  </aside>
+
+  <section class="stage-pane">
+    <div id="stage" class="stage"><div id="stageScaler" class="stage-scaler"></div></div>
+    <div class="stage-bar">
+      <button class="btn sm" data-act="prev">←</button>
+      <span id="pageInfo"></span>
+      <button class="btn sm" data-act="next">→</button>
+      <span class="sep"></span>
+      <button class="btn sm" data-act="dup">複製此頁</button>
+      <button class="btn sm danger" data-act="del">刪除此頁</button>
+    </div>
+  </section>
+
+  <aside class="insp-pane">
+    <nav class="tabs" id="inspTabs">
+      <button data-tab="content" class="on">內容</button>
+      <button data-tab="layout">版型</button>
+      <button data-tab="theme">主題</button>
+    </nav>
+    <div id="insp" class="insp"></div>
+  </aside>
+</main>
+
+<div id="lib" class="modal" hidden>
+  <div class="modal-box">
+    <div class="modal-head">
+      <nav class="tabs" id="libTabs">
+        <button data-tab="decks" class="on">簡報套組</button>
+        <button data-tab="layouts">版型</button>
+        <button data-tab="themes">主題</button>
+      </nav>
+      <div id="libFilter" class="chips"></div>
+      <button class="btn sm" data-act="closeLib">✕ 關閉</button>
+    </div>
+    <div id="libBody" class="lib-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="data.js"></script>
+<script src="slide-css.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
