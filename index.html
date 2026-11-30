@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>簡報工坊</title>
+<meta name="description" content="簡報工坊：用現成的簡報套組、版型和 50 種風格做網頁簡報，改字就能用，可以放映、存檔、匯出成單一 HTML。資料只存在你的瀏覽器。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@400;700;900&family=LXGW+WenKai+TC:wght@400;700&family=Huninn&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,700&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Bebas+Neue&display=swap">
 <link rel="stylesheet" href="app.css">
@@ -13,6 +14,7 @@
   <div class="brand">▶ 簡報工坊</div>
   <input id="deckTitle" class="deck-title" placeholder="簡報名稱">
   <div class="top-actions">
+    <button class="btn" id="helpBtn" type="button">❔ 怎麼用</button>
     <button class="btn" data-act="library">📚 素材庫</button>
     <button class="btn" data-act="open">📂 開啟</button>
     <button class="btn" data-act="save">💾 存檔 JSON</button>
@@ -66,6 +68,24 @@
   </div>
 </div>
 
+<div id="help" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal-box" style="width:min(640px,100%);height:auto;max-height:100%">
+    <div class="modal-head"><strong id="helpTitle" style="font-size:17px">簡報工坊怎麼用</strong><span style="flex:1"></span><button class="btn sm" id="helpClose" type="button">✕ 關閉</button></div>
+    <div style="padding:18px 22px 22px;overflow:auto;line-height:1.75;font-size:15.5px">
+      <ol style="margin:0;padding-left:1.3em">
+        <li><b>選一套簡報</b>：按上方「📚 素材庫」，在「簡報套組」點一套喜歡的，整份會載入。</li>
+        <li><b>改字</b>：左邊點要改的那一頁，右邊「內容」直接改文字。用 <code>**文字**</code> 可以變成強調色；條列欄位一行一項。</li>
+        <li><b>換版型、換風格</b>：右邊「版型」換這一頁的排法，「風格」換整份的配色和字體（共 50 種）。</li>
+        <li><b>加頁、刪頁</b>：左上「＋ 新增」挑一個版型；下方可以複製或刪除目前這一頁。</li>
+        <li><b>放映與帶走</b>：右上「▶ 放映」全螢幕播放；「⬇ 匯出 HTML」下載成一個檔案，點兩下就能開，也可以放到網站上；「💾 存檔 JSON」留著下次用「📂 開啟」接著改。</li>
+      </ol>
+      <p style="margin:14px 0 0">想找靈感：素材庫的「50 個參考網站」收集了有設計感的網頁，每一個都寫了值得看的地方。</p>
+      <p style="margin:10px 0 0;opacity:.75;font-size:14px">你做的內容會自動存在這台電腦的瀏覽器，不會上傳。換電腦或清除瀏覽資料前，記得先「存檔 JSON」。建議用電腦操作；手機螢幕太小，適合拿來放映，不適合編輯。</p>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="helpStart" type="button">打開素材庫開始</button><button class="btn" id="helpOk" type="button">我知道了</button></div>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -74,5 +94,21 @@
 <script src="refs.js"></script>
 <script src="slide-css.js"></script>
 <script src="app.js"></script>
+<script>
+(function(){
+  var h=document.getElementById('help'),b=document.getElementById('helpBtn'),last=null;
+  function open(){last=document.activeElement;h.hidden=false;document.getElementById('helpOk').focus()}
+  function close(){h.hidden=true;try{localStorage.setItem('wss-help-seen','1')}catch(e){}if(last&&last.focus)last.focus()}
+  b.addEventListener('click',open);
+  document.getElementById('helpClose').addEventListener('click',close);
+  document.getElementById('helpOk').addEventListener('click',close);
+  document.getElementById('helpStart').addEventListener('click',function(){close();var l=document.querySelector('[data-act="library"]');if(l)l.click()});
+  h.addEventListener('click',function(e){if(e.target===h)close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!h.hidden){e.stopPropagation();close()}},true);
+  var seen=null;try{seen=localStorage.getItem('wss-help-seen')}catch(e){}
+  if(!seen)open();
+})();
+</script>
+<script src="https://mattsue1003.github.io/oth-report-button/report.js" data-site="簡報工坊" defer></script>
 </body>
 </html>
