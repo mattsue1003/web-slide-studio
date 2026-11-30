@@ -2,16 +2,16 @@
  * 50 個有設計感的參考網站（做網頁簡報時的靈感來源）
  * 欄位：分類、名稱、網址、看點、可搭配的風格 id
  * ============================================================ */
-const REF_CATS = ['你的作品', '資料敘事', '品牌與創意', '設計靈感庫', '網頁簡報工具', '配色字體素材'];
+const REF_CATS = ['講師的作品', '資料敘事', '品牌與創意', '設計靈感庫', '網頁簡報工具', '配色字體素材'];
 
 const R = (cat, name, url, note, styles = []) => ({ cat, name, url, note, styles });
 
 const REFS = [
-  /* 你的作品 */
-  R('你的作品', '安心小島｜職業安全與衛生', 'https://mattsue1003.github.io/ohs-caregiver-safety/', '3D 遊戲地圖當背景、闖關集章、白色圓角面板與粉紅重點卡。', ['island', 'hazard']),
-  R('你的作品', '心肌梗塞實證衛教', 'https://mattsue1003.github.io/heart-attack-evidence/', '報紙式黑白襯線、心電圖線條、黑白交錯的數據方格。', ['ecg', 'newspaper']),
-  R('你的作品', '愛迪樂 × 喜樂園', 'https://mattsue1003.github.io/xileyuan-dementia-exercise/', '放射光芒封面、黃白立體大字、紫藍漸層搭配人物照。', ['burst', 'violet']),
-  R('你的作品', 'AI 媒介翻轉失智據點', 'https://mattsue1003.github.io/ai-dementia-deck/', '打字機逐字敘事開場，極簡留白，讓故事自己說話。', ['typewriter']),
+  /* 講師的作品 */
+  R('講師的作品', '安心小島｜職業安全與衛生', 'https://mattsue1003.github.io/ohs-caregiver-safety/', '3D 遊戲地圖當背景、闖關集章、白色圓角面板與粉紅重點卡。', ['island', 'hazard']),
+  R('講師的作品', '心肌梗塞實證衛教', 'https://mattsue1003.github.io/heart-attack-evidence/', '報紙式黑白襯線、心電圖線條、黑白交錯的數據方格。', ['ecg', 'newspaper']),
+  R('講師的作品', '愛迪樂 × 喜樂園', 'https://mattsue1003.github.io/xileyuan-dementia-exercise/', '放射光芒封面、黃白立體大字、紫藍漸層搭配人物照。', ['burst', 'violet']),
+  R('講師的作品', 'AI 媒介翻轉失智據點', 'https://mattsue1003.github.io/ai-dementia-deck/', '打字機逐字敘事開場，極簡留白，讓故事自己說話。', ['typewriter']),
 
   /* 資料敘事 */
   R('資料敘事', 'The Pudding', 'https://pudding.cool/', '用互動圖表說故事的代表，捲動式敘事與俏皮插畫。', ['pudding']),
